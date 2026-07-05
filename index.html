@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeLab TaskApp · Konrad Lorenz</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --konrad-purple: #5B1977;
+      --konrad-purple-dark: #351044;
+      --konrad-purple-soft: #F2E8F7;
+      --konrad-fuchsia: #E6005C;
+      --konrad-lime: #D7FF00;
+      --konrad-green: #8CC63F;
+      --konrad-gray: #F6F4F8;
+      --konrad-text: #24152B;
+      --konrad-muted: #5E5664;
+      --konrad-white: #FFFFFF;
+      --danger: #B42318;
+      --success: #237B3B;
+      --warning: #996B00;
+      --shadow: 0 18px 44px rgba(91, 25, 119, 0.13);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --code-bg:#15101d;
+      --code-line:#34223f;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:Inter,"Segoe UI",Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(circle at top left,rgba(215,255,0,.18),transparent 26%),radial-gradient(circle at top right,rgba(230,0,92,.10),transparent 25%),linear-gradient(135deg,#faf7fc 0%,#ffffff 52%,#f6f4f8 100%);color:var(--konrad-text);min-height:100vh;overflow-x:hidden}
+    #konrad-rail{width:100%;height:14px;background:linear-gradient(90deg,var(--konrad-purple) 0%,var(--konrad-purple) 42%,var(--konrad-fuchsia) 42%,var(--konrad-fuchsia) 58%,var(--konrad-lime) 58%,var(--konrad-lime) 74%,var(--konrad-green) 74%,var(--konrad-green) 100%)}
+    .container{max-width:1320px;margin:0 auto;padding:28px 22px 48px}
+    header{display:flex;align-items:center;gap:28px;padding:24px 28px;border-radius:var(--radius-xl);background:rgba(255,255,255,.97);box-shadow:var(--shadow);border:1px solid rgba(91,25,119,.12);position:relative;overflow:hidden}
+    header::after{content:"";position:absolute;right:-90px;top:-90px;width:230px;height:230px;border-radius:50%;background:rgba(215,255,0,.34);z-index:0} header img,header div{position:relative;z-index:1} header img{width:218px;max-width:35%;height:auto;object-fit:contain}
+    h1{margin:0 0 8px;color:var(--konrad-purple);font-size:clamp(1.7rem,3vw,2.45rem);line-height:1.08;font-weight:900;letter-spacing:-.035em} header p{margin:0 0 12px;color:#443C49;font-size:1rem;line-height:1.45;max-width:790px}.tag{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(215,255,0,.26);color:var(--konrad-purple-dark);font-weight:900;border:1px solid rgba(91,25,119,.16)}
+    .panel{background:rgba(255,255,255,.97);border:1px solid rgba(91,25,119,.12);border-radius:var(--radius-xl);box-shadow:0 12px 32px rgba(91,25,119,.08);padding:22px}.eyebrow{display:inline-flex;color:var(--konrad-fuchsia);font-weight:900;text-transform:uppercase;font-size:.78rem;letter-spacing:.08em;margin-bottom:10px} h2{margin:0 0 10px;color:var(--konrad-purple-dark);font-size:clamp(1.35rem,2.2vw,1.95rem);line-height:1.13;letter-spacing:-.025em;font-weight:900} p{color:var(--konrad-muted);line-height:1.5} button{border:0;cursor:pointer;font-family:inherit;border-radius:999px;padding:12px 18px;font-weight:900;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}button:hover{transform:translateY(-1px)}.btn-primary{background:var(--konrad-fuchsia);color:white;box-shadow:0 10px 22px rgba(230,0,92,.20)}.btn-secondary{background:var(--konrad-purple-soft);color:var(--konrad-purple-dark)}.btn-lime{background:var(--konrad-lime);color:var(--konrad-purple-dark);box-shadow:0 10px 22px rgba(91,25,119,.10)} img,svg,canvas{max-width:100%} h1,h2,h3,p,.tag{overflow-wrap:anywhere}
+    .screen{display:none}.screen.active{display:block}.front{margin-top:26px;display:grid;grid-template-columns:1fr 430px;gap:24px;align-items:stretch}.heroCard{padding:34px;border-radius:var(--radius-xl);background:linear-gradient(135deg,#fff 0%,#fff 64%,#f8effc 100%);border:1px solid rgba(91,25,119,.12);box-shadow:var(--shadow);position:relative;overflow:hidden}.heroCard::after{content:"</>";position:absolute;right:30px;bottom:-18px;font-size:160px;font-weight:1000;color:rgba(91,25,119,.055)}.heroCard h2{font-size:clamp(2rem,4vw,3.3rem);max-width:760px}.heroGrid{margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.mini{padding:16px;border-radius:20px;background:#fff;border:1px solid rgba(91,25,119,.12);box-shadow:0 10px 22px rgba(91,25,119,.08)}.mini b{display:block;color:var(--konrad-purple-dark);margin-bottom:6px}.loginCard{display:flex;flex-direction:column;gap:14px}.field{display:grid;gap:7px}.field label{font-weight:900;color:var(--konrad-purple-dark)}.field input{border:1px solid rgba(91,25,119,.18);border-radius:16px;padding:14px 15px;font:inherit;color:var(--konrad-text);background:#fff}.field input:focus{outline:3px solid rgba(230,0,92,.14);border-color:var(--konrad-fuchsia)}.note{font-size:.92rem;color:var(--konrad-muted);background:var(--konrad-purple-soft);border-radius:16px;padding:12px}.error{display:none;color:var(--danger);font-weight:800}.error.show{display:block}
+    .lab{margin-top:20px;display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.labTop{margin-top:18px;display:grid;grid-template-columns:1fr 390px;gap:18px;align-items:center}.student{font-weight:900;color:var(--konrad-purple-dark)}.progressBox{display:grid;gap:10px}.progressHead{display:flex;justify-content:space-between;align-items:center;color:var(--konrad-purple-dark);font-size:15px;font-weight:900}.counter{font-size:19px;font-weight:1000;background:var(--konrad-purple-soft);border:1px solid rgba(91,25,119,.18);border-radius:999px;padding:8px 16px;color:var(--konrad-purple-dark);min-width:82px;text-align:center}.track{height:20px;border:1px solid rgba(91,25,119,.18);background:#fff;border-radius:999px;overflow:hidden;position:relative}.fill{height:100%;width:0%;background:linear-gradient(90deg,var(--konrad-fuchsia),var(--konrad-lime),var(--konrad-green));transition:width .65s ease}.pct{position:absolute;inset:0;display:grid;place-items:center;font-weight:1000;font-size:12px;color:var(--konrad-purple-dark)}.dots{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.dotStep{height:13px;border:1px solid rgba(91,25,119,.18);background:#fff;border-radius:999px;position:relative}.dotStep.active{border-color:var(--konrad-fuchsia);box-shadow:0 0 0 3px rgba(230,0,92,.12)}.dotStep.done{background:linear-gradient(90deg,var(--konrad-fuchsia),var(--konrad-green));border-color:transparent}.dotStep.done:after{content:'✓';position:absolute;inset:-1px 0 0;display:grid;place-items:center;font-size:10px;color:#fff;font-weight:1000}.dotStep.missed{background:rgba(153,107,0,.18);border-color:rgba(153,107,0,.55)}.dotStep.missed:after{content:'!';position:absolute;inset:-1px 0 0;display:grid;place-items:center;font-size:10px;color:var(--warning);font-weight:1000}.scoreLine{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scorePill{border:1px solid rgba(91,25,119,.15);background:#fff;border-radius:16px;padding:9px 11px;font-weight:1000;color:var(--konrad-purple-dark);text-align:center}.scorePill b{color:var(--konrad-fuchsia)}
+    .leftLab,.rightLab{min-width:0}.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.tab{border:1px solid rgba(91,25,119,.18);background:#fff;color:var(--konrad-purple-dark);border-radius:15px;padding:11px 14px;font-size:15px;font-weight:1000;cursor:pointer;transition:.2s}.tab:hover{border-color:var(--konrad-fuchsia)}.tab.active{background:var(--konrad-purple);border-color:var(--konrad-purple);color:#fff}.tab.done:after{content:' ✓';color:var(--konrad-lime)}.tab.missed:after{content:' !';color:var(--warning)}.tab.missed{border-color:rgba(153,107,0,.45);background:rgba(153,107,0,.08)}.resultBox{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.resultCard{border:1px solid rgba(91,25,119,.14);background:#fff;border-radius:18px;padding:15px}.resultCard b{display:block;color:var(--konrad-purple-dark);font-size:1.15rem;margin-bottom:5px}.resultCard span{color:var(--konrad-muted);font-size:.94rem}@media(max-width:700px){.resultBox{grid-template-columns:1fr}}
+    .work{display:grid;grid-template-columns:1.08fr .92fr;gap:14px}.editor,.challenge{border:1px solid rgba(91,25,119,.14);border-radius:22px;overflow:hidden;background:#fff}.filebar{height:48px;background:var(--konrad-purple-dark);color:#fff;display:flex;align-items:center;gap:9px;padding:0 16px;font-weight:1000}.light{width:13px;height:13px;border-radius:50%}.r{background:#ef4444}.y{background:#f59e0b}.g{background:#22c55e}.code{min-height:510px;padding:20px;font-family:Consolas,Monaco,monospace;font-size:16px;line-height:1.55;color:#f9efff;white-space:pre-wrap;overflow:auto;background:var(--code-bg)}.tagc{color:#7dd3fc}.attr{color:#d7ff00}.str{color:#b9f7cf}.comment{color:#a89ab2}.mark{border-radius:6px;padding:0 4px;transition:.25s}.mark.on{background:rgba(215,255,0,.18);box-shadow:0 0 0 1px rgba(215,255,0,.6)}.challenge{padding:20px}.badge{display:inline-block;background:var(--konrad-lime);color:var(--konrad-purple-dark);border-radius:999px;padding:7px 11px;font-size:13px;font-weight:1000;margin-bottom:12px}.challenge h2{margin:0 0 7px;font-size:24px}.challenge p{margin:0 0 12px;color:var(--konrad-muted);line-height:1.35}.instruction{border:1px solid rgba(91,25,119,.16);background:var(--konrad-purple-soft);border-radius:16px;padding:12px;margin:12px 0;color:var(--konrad-purple-dark);font-weight:750}.expected{border:1px dashed rgba(230,0,92,.45);background:rgba(230,0,92,.04);border-radius:16px;padding:12px;margin-bottom:12px;color:var(--konrad-text)}.choices{display:grid;gap:9px}.choice{border:1px solid rgba(91,25,119,.18);background:#fff;color:var(--konrad-text);border-radius:14px;padding:12px 14px;text-align:left;font-size:15px;font-weight:850;cursor:pointer;transition:.18s}.choice:hover{border-color:var(--konrad-fuchsia);transform:translateX(3px)}.choice.selected{background:var(--konrad-purple-soft);border-color:var(--konrad-purple)}.choice.ok{border-color:var(--success);background:rgba(35,123,59,.10)}.choice.bad{border-color:var(--danger);background:rgba(180,35,24,.10)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.btn{border-radius:15px;padding:14px 12px;font-size:15px;font-weight:1000;cursor:pointer;border:0;white-space:normal;word-break:normal;overflow-wrap:normal;line-height:1.16}.actions .primary{grid-column:1/-1;order:-1}.actions .ghost{order:1}.actions .next{order:2}.ghost{background:#fff;border:1px solid rgba(91,25,119,.18);color:var(--konrad-purple-dark)}.primary{background:linear-gradient(135deg,var(--konrad-fuchsia),#ff4e91);color:#fff}.next{background:#eee9f2;border:1px solid #ded5e5;color:#8c8193;cursor:not-allowed}.next.ready{background:rgba(35,123,59,.12);border-color:var(--success);color:var(--success);cursor:pointer}.feedback{display:none;margin-top:12px;border:1px solid rgba(91,25,119,.18);border-radius:15px;background:#fff;padding:12px;color:var(--konrad-text);line-height:1.35}.feedback.show{display:block}.feedback.good{border-color:var(--success);background:rgba(35,123,59,.08)}.feedback.warn{border-color:var(--warning);background:rgba(153,107,0,.08)}
+    .rightHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.rightHead h2{margin:0}.rightHead p{margin:4px 0 0;color:var(--konrad-muted);font-size:15px}.devices{display:flex;gap:8px;flex-wrap:wrap}.dev{border:1px solid rgba(91,25,119,.18);background:#fff;color:var(--konrad-purple-dark);border-radius:22px;padding:10px 14px;font-weight:1000;cursor:pointer}.dev.active{background:var(--konrad-purple);border-color:var(--konrad-purple);color:#fff}.compareToggle{margin-top:9px;width:100%;background:var(--konrad-lime);color:var(--konrad-purple-dark)}.previewCompare{display:grid;grid-template-columns:1fr 1fr;gap:12px}.previewBlock{border:1px solid rgba(91,25,119,.14);background:#fff;border-radius:22px;padding:12px;transition:.4s}.previewBlock.executed{box-shadow:0 0 0 4px rgba(35,123,59,.10);border-color:var(--success)}.previewBlock.focused{box-shadow:0 0 0 4px rgba(230,0,92,.12);border-color:var(--konrad-fuchsia)}.paneHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-weight:1000;color:var(--konrad-purple-dark)}.stateBadge{font-size:12px;border-radius:999px;padding:6px 9px;background:var(--konrad-purple-soft);color:var(--konrad-purple-dark);border:1px solid rgba(91,25,119,.15)}.stateBadge.after{background:rgba(35,123,59,.10);color:var(--success);border-color:rgba(35,123,59,.30)}.browser{margin:auto;width:100%;background:#fff;color:#111827;border:1px solid #cbd5e1;border-radius:17px;overflow:hidden;transition:.5s}.browser.desktop{max-width:100%}.browser.tablet{max-width:365px}.browser.mobile{max-width:250px}.bbar{height:34px;background:#1f2937;display:flex;align-items:center;gap:7px;padding-left:12px}.bbar .light{width:10px;height:10px}.page{padding:28px 25px;min-height:270px;transition:.5s}.browser.css .page{background:linear-gradient(135deg,#eef6ff,#fff)}.hero{transition:.5s}.browser.css .hero{text-align:center;margin:auto;max-width:520px;padding:12px;border-radius:18px}.hero h1{font-family:Georgia,serif;font-size:32px;margin:0 0 9px;transition:.5s;color:#111827}.browser.css .hero h1{font-family:Inter,Segoe UI,Arial,sans-serif;color:#2563eb;font-size:39px;letter-spacing:-1px}.hero p{font-size:17px;margin:0 0 16px;color:#222;transition:.5s}.browser.css .hero p{color:#475569;line-height:1.55}.hero button{font:inherit;font-weight:750;padding:7px 11px;transition:.45s;background:#eee;color:#111;border:1px solid #888;border-radius:4px}.browser.css .hero button,.browser.bootstrap .hero button{background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px 20px;box-shadow:0 14px 28px rgba(37,99,235,.28)}.features{display:none;margin-top:20px;gap:10px}.browser.bootstrap .features{display:grid;grid-template-columns:repeat(3,1fr)}.browser.tablet .features{grid-template-columns:repeat(2,1fr)}.browser.mobile .features{grid-template-columns:1fr}.feature{border:1px solid #dbe5f2;border-radius:15px;padding:12px;background:#fff;box-shadow:0 10px 20px rgba(15,23,42,.08)}.feature b{display:block;color:#0f172a;margin-bottom:5px;font-size:14px}.feature span{font-size:12.5px;color:#64748b}.formBox{display:none;margin:18px auto 0;max-width:390px;background:#fff;border:1px solid #dbe5f2;border-radius:16px;padding:13px;box-shadow:0 10px 22px rgba(15,23,42,.07)}.browser.attrs .formBox{display:block}.formBox label{font-weight:900;display:block;margin-bottom:7px;font-size:14px}.formBox input{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:11px;font-size:14px}.formBox small{display:block;color:#64748b;margin-top:7px;font-size:12px}.browser.mobile .page{padding:19px 14px}.browser.mobile .hero h1{font-size:25px}.browser.mobile.css .hero h1{font-size:29px}.browser.mobile .hero p{font-size:14px}.browser.mobile .hero button{font-size:13px}.changeNote{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.delta,.impact{border:1px solid rgba(91,25,119,.14);background:#fff;border-radius:18px;padding:13px;color:var(--konrad-text);min-height:91px}.delta b,.impact b{color:var(--konrad-purple-dark)}.delta ul,.impact ul{margin:8px 0 0 19px;padding:0}.delta li,.impact li{margin:4px 0}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.log,.map{border:1px solid rgba(91,25,119,.14);background:#fff;border-radius:22px;padding:16px;min-height:166px}.log h3,.map h3{margin:0 0 10px;font-size:18px;color:var(--konrad-purple-dark)}.logItem{border:1px solid rgba(91,25,119,.14);border-radius:13px;background:var(--konrad-purple-soft);padding:9px 11px;margin-bottom:8px;color:var(--konrad-purple-dark);font-weight:750}.mapBox{font-family:Consolas,monospace;white-space:pre-wrap;color:var(--konrad-purple-dark);line-height:1.45;font-size:13px}.toast{position:fixed;right:22px;bottom:22px;border:1px solid rgba(91,25,119,.18);background:var(--konrad-purple-dark);color:#fff;border-radius:16px;padding:14px 17px;box-shadow:0 16px 44px rgba(0,0,0,.18);opacity:0;transform:translateY(18px);transition:.25s;z-index:99}.toast.show{opacity:1;transform:translateY(0)}.flash{animation:flash .85s ease}@keyframes flash{0%{box-shadow:0 0 0 0 rgba(35,123,59,0)}40%{box-shadow:0 0 0 6px rgba(35,123,59,.22)}100%{box-shadow:0 0 0 0 rgba(35,123,59,0)}}.complete{margin-top:20px;text-align:center}.certificatePreview{background:#fff;border:8px solid var(--konrad-purple);border-radius:24px;padding:30px;margin:20px 0;position:relative}.certificatePreview:before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:linear-gradient(90deg,var(--konrad-purple),var(--konrad-fuchsia),var(--konrad-lime),var(--konrad-green))}.certificateName{font-size:30px;color:var(--konrad-purple);font-weight:1000;margin:12px 0}.hidden{display:none!important}
+
+    .projectState{margin-top:10px;border:1px solid rgba(91,25,119,.14);background:#fff;border-radius:18px;padding:12px;display:grid;gap:8px}.projectState h3{margin:0;color:var(--konrad-purple-dark);font-size:15px}.stateGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.stateItem{font-size:12px;border-radius:12px;padding:7px 9px;border:1px solid rgba(91,25,119,.13);background:#faf7fc;color:var(--konrad-muted);font-weight:850}.stateItem.done{background:rgba(35,123,59,.10);color:var(--success);border-color:rgba(35,123,59,.28)}.stateItem.missed{background:rgba(153,107,0,.10);color:var(--warning);border-color:rgba(153,107,0,.25)}
+    .finalAnalysis{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0;text-align:left}.analysisCard{background:#fff;border:1px solid rgba(91,25,119,.14);border-radius:20px;padding:16px}.analysisCard h3{margin:0 0 8px;color:var(--konrad-purple-dark)}.analysisCard ul{margin:8px 0 0 18px;padding:0;color:var(--konrad-muted)}.levelBadge{display:inline-flex;margin:8px 0 0;padding:8px 12px;border-radius:999px;background:rgba(215,255,0,.34);color:var(--konrad-purple-dark);font-weight:1000;border:1px solid rgba(91,25,119,.14)}.certCode{font-family:Consolas,monospace;background:var(--konrad-purple-soft);color:var(--konrad-purple-dark);border-radius:12px;padding:7px 10px;display:inline-block;font-weight:900}@media(max-width:700px){.finalAnalysis{grid-template-columns:1fr}.stateGrid{grid-template-columns:1fr}}
+    @media(max-width:1500px){.actions{grid-template-columns:1fr 1fr}.actions .primary{grid-column:1/-1}}
+    @media(max-width:1180px){.front,.lab,.labTop{grid-template-columns:1fr}.previewCompare{grid-template-columns:1fr}.work{grid-template-columns:1fr}.bottom{grid-template-columns:1fr}} @media(max-width:700px){.container{padding:18px 14px 38px} header{flex-direction:column;align-items:flex-start;padding:20px} header img{width:220px;max-width:82%}.heroGrid{grid-template-columns:1fr}.actions{grid-template-columns:1fr}.changeNote{grid-template-columns:1fr} button{width:100%;min-height:44px}.panel{padding:18px}.code{min-height:320px}.front{gap:16px}.rightHead{flex-direction:column}.devices{width:100%}.dev{flex:1}.previewCompare.single .previewBlock{display:none}.previewCompare.single .previewBlock.focused{display:block}}
+  </style>
+</head>
+<body>
+  <div id="konrad-rail" aria-hidden="true"></div>
+  <div class="container">
+    <header>
+      <img src="https://www.konradlorenz.edu.co/wp-content/themes/andreco/images/logo-konrad.png" alt="Logo Konrad Lorenz">
+      <div>
+        <h1>CodeLab TaskApp · Laboratorio de interfaces web</h1>
+        <p>Tecnología en Desarrollo de Software · Simulador integrador para reconocer cómo HTML5, CSS, Bootstrap, atributos, Git y Gitflow construyen una interfaz moderna.</p>
+        <span class="tag">Aprende ejecutando cambios y comparando antes/después</span>
+      </div>
+    </header>
+
+    <section id="front" class="screen active">
+      <div class="front">
+        <div class="heroCard">
+          <span class="eyebrow">Simulador autodidacta</span>
+          <h2>Construye una interfaz web y observa cómo evoluciona.</h2>
+          <p>En este laboratorio no solo eliges respuestas. Ejecutas decisiones, ves cambios reales en la vista previa, comparas el antes y después, validas responsive y al finalizar descargas tu certificado de participación.</p>
+          <div class="heroGrid">
+            <div class="mini"><b>HTML5</b><span>Estructura de la interfaz.</span></div>
+            <div class="mini"><b>CSS</b><span>Diseño visual y experiencia.</span></div>
+            <div class="mini"><b>Bootstrap</b><span>Componentes responsive.</span></div>
+            <div class="mini"><b>Atributos</b><span>Formularios más claros.</span></div>
+            <div class="mini"><b>Git</b><span>Historial de versiones.</span></div>
+            <div class="mini"><b>Gitflow</b><span>Flujo profesional de ramas.</span></div>
+          </div>
+        </div>
+        <div class="panel loginCard">
+          <span class="eyebrow">Ingreso del estudiante</span>
+          <h2>Antes de iniciar</h2>
+          <p>Escribe tus datos. Se usarán únicamente para personalizar el recorrido y generar el certificado final.</p>
+          <div class="field"><label for="firstName">Nombre</label><input id="firstName" autocomplete="given-name" placeholder="Ej. Laura"></div>
+          <div class="field"><label for="lastName">Apellido</label><input id="lastName" autocomplete="family-name" placeholder="Ej. Gómez"></div>
+          <div id="nameError" class="error">Completa nombre y apellido para iniciar.</div>
+          <button class="btn-primary" id="startBtn">Iniciar laboratorio</button>
+          <div class="note">Recomendación: trabaja en pantalla completa para ver mejor la comparación entre el código y la vista previa.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab" class="screen">
+      <div class="labTop">
+        <div class="panel">
+          <span class="eyebrow">Laboratorio en ejecución</span>
+          <h2 id="welcomeLab">Hola, estudiante</h2>
+          <p>Selecciona, ejecuta y compara. El recorrido es continuo: si fallas, avanzas igual, pero ese punto no suma al puntaje. Al final recibirás el certificado con los puntos obtenidos.</p>
+        </div>
+        <div class="panel progressBox">
+          <div class="progressHead"><span>Avance real del laboratorio</span><span class="counter" id="counter">0/6</span></div>
+          <div class="track"><div class="fill" id="fill"></div><div class="pct" id="pct">0%</div></div>
+          <div class="dots" id="dots"></div><div class="scoreLine"><div class="scorePill">Puntaje: <b id="scoreNow">0/6</b></div><div class="scorePill">Resultado: <b id="scorePct">0%</b></div></div><div class="projectState"><h3>Estado del proyecto TaskApp</h3><div class="stateGrid" id="stateGrid"></div></div>
+        </div>
+      </div>
+
+      <div class="lab">
+        <div class="panel leftLab">
+          <div class="tabs" id="tabs"></div>
+          <div class="work">
+            <div class="editor"><div class="filebar"><span class="light r"></span><span class="light y"></span><span class="light g"></span><span id="fileName">index.html</span></div><div class="code" id="code"></div></div>
+            <div class="challenge">
+              <span class="badge" id="badge">PASO 1</span><h2 id="title">Título</h2><p id="text">Texto</p>
+              <div class="instruction" id="instruction"></div><div class="expected" id="expected"></div><div class="choices" id="choices"></div>
+              <div class="actions"><button class="btn ghost" id="hint">Pista</button><button class="btn primary" id="run">Ejecutar y comprobar</button><button class="btn next" id="next">Siguiente</button></div>
+              <div class="feedback" id="feedback"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel rightLab">
+          <div class="rightHead"><div><h2>Vista previa ejecutable</h2><p>Observa el estado actual y compáralo con el cambio que se aplicará.</p></div><div><div class="devices"><button class="dev active" data-device="desktop">Computador</button><button class="dev" data-device="tablet">Tablet</button><button class="dev" data-device="mobile">Celular</button></div><button class="compareToggle" id="compareToggle">Alternar antes/después</button></div></div>
+          <div class="previewCompare" id="previewCompare">
+            <div class="previewBlock focused" id="beforeBlock"><div class="paneHead">Antes / estado actual <span class="stateBadge" id="beforeBadge">Inicial</span></div><div id="beforePreview"></div></div>
+            <div class="previewBlock" id="afterBlock"><div class="paneHead">Después de ejecutar <span class="stateBadge after" id="afterBadge">Cambio esperado</span></div><div id="afterPreview"></div></div>
+          </div>
+          <div class="changeNote"><div class="delta" id="delta"></div><div class="impact" id="impact"></div></div>
+          <div class="bottom"><div class="log"><h3>Historial de avance</h3><div id="log"><div class="logItem">✓ Reto iniciado: construir TaskApp paso a paso.</div></div></div><div class="map"><h3>Mapa Gitflow</h3><div class="mapBox" id="mapBox">main      versión estable
+
+develop   integración
+
+feature   nuevas funciones
+
+release   preparación
+
+hotfix    corrección urgente</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="complete" class="screen complete">
+      <div class="panel">
+        <span class="eyebrow">Laboratorio completado</span>
+        <h2>Excelente trabajo, <span id="finalName">estudiante</span>.</h2>
+        <p>Completaste el simulador integrador y reconociste cómo una interfaz pasa de estructura básica a experiencia visual responsive y versionada.</p><div class="resultBox" id="finalReport"><div class="resultCard"><b id="finalScore">0/6</b><span>Puntos obtenidos</span></div><div class="resultCard"><b id="finalPercent">0%</b><span>Resultado</span></div><div class="resultCard"><b id="finalStatus">Participación</b><span>Estado del laboratorio</span></div></div><div class="finalAnalysis"><div class="analysisCard"><h3>Fortalezas detectadas</h3><ul id="strengthsList"></ul></div><div class="analysisCard"><h3>Aspectos por reforzar</h3><ul id="reinforceList"></ul></div></div><div class="levelBadge" id="levelBadge">Nivel alcanzado</div>
+        <div class="certificatePreview" id="certPreview">
+          <img src="https://www.konradlorenz.edu.co/wp-content/themes/andreco/images/logo-konrad.png" alt="Logo Konrad Lorenz" style="width:210px">
+          <p style="margin-top:22px">Certificado de participación otorgado a:</p>
+          <div class="certificateName" id="certName">Nombre Apellido</div>
+          <p>Por completar el simulador <b>CodeLab TaskApp · Laboratorio de interfaces web</b>.</p>
+          <p>HTML5 · CSS · Bootstrap · Atributos · Git · Gitflow</p>
+          <p><b>Puntaje obtenido:</b> <span id="certScore">0/6</span> · <span id="certPercent">0%</span></p>
+          <p><b>Nivel alcanzado:</b> <span id="certLevel">Participación</span></p>
+          <p><b>Código de participación:</b> <span class="certCode" id="certCode">KONRAD-OVA</span></p>
+          <p id="certDate"></p>
+        </div>
+        <button class="btn-primary" id="downloadPdf">Descargar certificado PDF</button>
+        <button class="btn-lime" id="downloadSummary" style="margin-left:10px">Descargar resumen del aprendizaje</button>
+        <button class="btn-secondary" id="restart" style="margin-left:10px">Reintentar laboratorio</button>
+        <p class="note">Si el navegador bloquea la descarga automática, se abrirá una opción de impresión para guardar como PDF.</p>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast">Actualizado</div>
+<script>
+const steps=[
+{id:'html',name:'HTML',file:'index.html',badge:'PASO 1',title:'Construir la estructura',text:'HTML define qué contiene la interfaz: título, texto, botón y sección.',instruction:'Selecciona los elementos que corresponden a la estructura HTML de TaskApp.',expected:'Al ejecutar, aparece la base visible de la interfaz.',multi:true,correct:['Título principal','Párrafo descriptivo','Botón de acción'],choices:['Título principal','Párrafo descriptivo','Botón de acción','Color del título','Commit de Git'],hint:'HTML crea elementos visibles como títulos, párrafos y botones.',code:`<span class="tagc">&lt;section&gt;</span>
+  <span class="tagc mark" data-k="Título principal">&lt;h1&gt;</span>TaskApp<span class="tagc">&lt;/h1&gt;</span>
+  <span class="tagc mark" data-k="Párrafo descriptivo">&lt;p&gt;</span>Organiza tus tareas fácilmente.<span class="tagc">&lt;/p&gt;</span>
+  <span class="tagc mark" data-k="Botón de acción">&lt;button&gt;</span>Comenzar<span class="tagc">&lt;/button&gt;</span>
+<span class="tagc">&lt;/section&gt;</span>
+
+<span class="comment">// HTML estructura el contenido.</span>`,delta:['Aparece el título TaskApp.','Aparece un texto descriptivo.','Aparece un botón de acción.'],learn:'HTML define qué contiene la interfaz y organiza sus elementos iniciales.',competency:'Estructura HTML',failReason:'HTML no controla colores ni versiones: su papel es crear la estructura visible con títulos, párrafos, botones y secciones.'},
+{id:'css',name:'CSS',file:'style.css',badge:'PASO 2',title:'Aplicar apariencia visual',text:'CSS transforma una estructura básica en una interfaz más clara y profesional.',instruction:'Selecciona los cambios que sí produce este CSS. Luego ejecuta y observa el antes/después.',expected:'Al ejecutar, el título cambia de color, el botón mejora y la interfaz gana espaciado.',multi:true,correct:['Cambia el color del título','Mejora la forma del botón','Ajusta el espaciado visual'],choices:['Cambia el color del título','Mejora la forma del botón','Ajusta el espaciado visual','Crea una rama feature','Activa checked'],hint:'CSS modifica colores, espaciados, bordes, sombras y tipografía.',code:`<span class="tagc mark" data-k="Cambia el color del título">h1</span> {
+  <span class="attr">color</span>: <span class="str">#2563eb</span>;
+}
+
+<span class="tagc mark" data-k="Mejora la forma del botón">button</span> {
+  <span class="attr">padding</span>: <span class="str">12px 20px</span>;
+  <span class="attr">border-radius</span>: <span class="str">12px</span>;
+  <span class="attr">box-shadow</span>: <span class="str">0 14px 28px rgba(...)</span>;
+}
+
+<span class="comment mark" data-k="Ajusta el espaciado visual">/* CSS mejora la presentación visual. */</span>`,delta:['El título pasa de básico a destacado.','El botón gana color, borde redondeado y sombra.','La lectura se ve más limpia.'],learn:'CSS personaliza la apariencia sin cambiar la estructura HTML.',competency:'Apariencia CSS',failReason:'CSS se encarga de la apariencia: color, espaciado, bordes, sombras y tipografía. No crea ramas ni atributos booleanos.'},
+{id:'bootstrap',name:'Bootstrap',file:'bootstrap-grid.html',badge:'PASO 3',title:'Agregar componentes responsive',text:'Bootstrap aporta clases listas para organizar contenido y crear componentes adaptables.',instruction:'Selecciona las clases que construyen una grilla responsive y un botón Bootstrap.',expected:'Al ejecutar, aparecen tres tarjetas y podrás ver cómo se adaptan en computador, tablet y celular.',multi:true,correct:['container','row','col-md-4','btn btn-primary'],choices:['container','row','col-md-4','btn btn-primary','required','git commit'],hint:'container, row y col-md-4 hacen parte de la grilla; btn btn-primary da estilo al botón.',code:`<span class="tagc">&lt;main</span> class=<span class="str mark" data-k="container">"container"</span><span class="tagc">&gt;</span>
+  <span class="tagc">&lt;div</span> class=<span class="str mark" data-k="row">"row"</span><span class="tagc">&gt;</span>
+    <span class="tagc">&lt;div</span> class=<span class="str mark" data-k="col-md-4">"col-md-4"</span><span class="tagc">&gt;</span>Crear tareas<span class="tagc">&lt;/div&gt;</span>
+    <span class="tagc">&lt;div</span> class=<span class="str mark" data-k="col-md-4">"col-md-4"</span><span class="tagc">&gt;</span>Organizar pendientes<span class="tagc">&lt;/div&gt;</span>
+    <span class="tagc">&lt;div</span> class=<span class="str mark" data-k="col-md-4">"col-md-4"</span><span class="tagc">&gt;</span>Ver progreso<span class="tagc">&lt;/div&gt;</span>
+  <span class="tagc">&lt;/div&gt;</span>
+  <span class="tagc">&lt;button</span> class=<span class="str mark" data-k="btn btn-primary">"btn btn-primary"</span><span class="tagc">&gt;</span>Comenzar<span class="tagc">&lt;/button&gt;</span>
+<span class="tagc">&lt;/main&gt;</span>`,delta:['Aparecen tarjetas de funcionalidades.','La grilla organiza el contenido.','En celular, las tarjetas se apilan.'],learn:'Bootstrap acelera el diseño responsive mediante clases y componentes reutilizables.',competency:'Bootstrap responsive',failReason:'Bootstrap usa clases como container, row, col-md-4 y btn btn-primary para construir grillas y componentes adaptables.'},
+{id:'attrs',name:'Atributos',file:'formulario.html',badge:'PASO 4',title:'Configurar un campo de formulario',text:'Los atributos agregan información extra a las etiquetas y mejoran su función.',instruction:'Relaciona cada atributo con su función dentro del campo de correo.',expected:'Al ejecutar, aparece un formulario con campo obligatorio y ayuda visual.',multi:true,correct:['type="email"','required','placeholder'],choices:['type="email"','required','placeholder','main','row'],hint:'type define el dato, required obliga el campo, placeholder muestra ayuda.',code:`<span class="tagc">&lt;label&gt;</span>Correo electrónico<span class="tagc">&lt;/label&gt;</span>
+<span class="tagc">&lt;input</span>
+  <span class="attr mark" data-k="type=&quot;email&quot;">type</span>=<span class="str">"email"</span>
+  <span class="attr mark" data-k="required">required</span>
+  <span class="attr mark" data-k="placeholder">placeholder</span>=<span class="str">"Escribe tu correo"</span>
+<span class="tagc">&gt;</span>
+
+<span class="comment">// required es booleano: su presencia activa la condición.</span>`,delta:['Aparece un campo de correo.','El campo muestra ayuda interna.','El campo queda marcado como obligatorio.'],learn:'Los atributos hacen que un elemento HTML sea más preciso, funcional y accesible.',competency:'Atributos HTML',failReason:'Los atributos configuran la etiqueta. type define el dato, required hace obligatorio el campo y placeholder muestra ayuda.'},
+{id:'git',name:'Git',file:'terminal.git',badge:'PASO 5',title:'Guardar una versión del proyecto',text:'Git registra los cambios del proyecto para conservar su evolución.',instruction:'Ordena mentalmente el flujo básico y selecciona los comandos correctos.',expected:'Al ejecutar, el historial registra una versión del proyecto.',multi:true,correct:['git init','git add .','git commit -m "Primera versión de TaskApp"'],choices:['git init','git add .','git commit -m "Primera versión de TaskApp"','git color purple','git button'],hint:'Primero se inicia el repositorio, luego se preparan archivos y finalmente se guarda la versión.',code:`<span class="comment"># Flujo básico para guardar una versión</span>
+<span class="mark" data-k="git init">git init</span>
+<span class="mark" data-k="git add .">git add .</span>
+<span class="mark" data-k="git commit -m &quot;Primera versión de TaskApp&quot;">git commit -m "Primera versión de TaskApp"</span>`,delta:['Se crea el repositorio.','Se preparan los archivos.','Se guarda un commit con mensaje.'],learn:'Git permite guardar versiones recuperables del proyecto.',competency:'Control de versiones Git',failReason:'El flujo básico de Git inicia el repositorio, prepara archivos y guarda una versión con commit.'},
+{id:'gitflow',name:'Gitflow',file:'flujo-ramas.txt',badge:'PASO 6',title:'Organizar el trabajo con ramas',text:'Gitflow separa funcionalidades, entregas, correcciones y versión estable.',instruction:'Selecciona las ramas correctas para organizar el trabajo del equipo.',expected:'Al ejecutar, el mapa Gitflow se actualiza con tareas de TaskApp.',multi:true,correct:['feature-navbar','feature-cards','release-v1','hotfix-button','main'],choices:['feature-navbar','feature-cards','release-v1','hotfix-button','main','style.css'],hint:'feature crea nuevas funciones; release prepara entrega; hotfix corrige urgente; main conserva versión estable.',code:`Crear menú           → <span class="mark" data-k="feature-navbar">feature-navbar</span>
+Crear tarjetas        → <span class="mark" data-k="feature-cards">feature-cards</span>
+Preparar entrega      → <span class="mark" data-k="release-v1">release-v1</span>
+Corregir botón urgente→ <span class="mark" data-k="hotfix-button">hotfix-button</span>
+Versión estable       → <span class="mark" data-k="main">main</span>`,delta:['Se asignan tareas a ramas.','Se separa desarrollo, entrega y corrección.','El proyecto queda organizado.'],learn:'Gitflow ayuda a trabajar de forma ordenada, segura y colaborativa.',competency:'Flujo Gitflow',failReason:'Gitflow asigna funciones a ramas: feature para nuevas funciones, release para entrega, hotfix para correcciones urgentes y main para versión estable.'}
+];
+let student={first:'',last:''}; let current=0; let completed=new Set(); let mastered=new Set(); let selected=new Set(); let stateLevel=0; let device='desktop'; let compareFocus='before';
+const projectLabels=['Estructura','Diseño visual','Responsive','Formulario','Versiones','Ramas'];
+function norm(v){return String(v||'').replace(/\s+/g,' ').trim().toLowerCase()}
+function getLevel(score){const pct=Math.round((score/steps.length)*100); if(score===6) return 'Excelente dominio inicial'; if(score>=4) return 'Buen avance'; if(score>=2) return 'En proceso'; return 'Requiere refuerzo';}
+function makeCode(){return 'KONRAD-OVA-2026-HTMLCSS-'+String(Math.floor(1000+Math.random()*9000));}
+let participationCode=makeCode();
+const $=id=>document.getElementById(id);
+function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function startLab(){const f=$('firstName').value.trim(); const l=$('lastName').value.trim(); if(!f||!l){$('nameError').classList.add('show');return} student={first:f,last:l}; $('nameError').classList.remove('show'); $('front').classList.remove('active'); $('lab').classList.add('active'); $('welcomeLab').innerHTML=`Hola, <span class="student">${f} ${l}</span>`; initLab();}
+function initLab(){renderDots();renderTabs();renderStep();updateProgress();renderPreviews();}
+function renderDots(){const d=$('dots');d.innerHTML='';steps.forEach((s,i)=>{const el=document.createElement('div');el.className='dotStep';el.title=s.name;d.appendChild(el);}); const sg=$('stateGrid'); if(sg){sg.innerHTML=''; projectLabels.forEach((label,i)=>{const item=document.createElement('div'); item.id='state-'+i; item.className='stateItem'; item.textContent=label+': pendiente'; sg.appendChild(item);});}}
+function renderTabs(){const tabs=$('tabs');tabs.innerHTML='';steps.forEach((s,i)=>{const b=document.createElement('button');b.className='tab'+(i===current?' active':'')+(completed.has(i)?(mastered.has(i)?' done':' missed'):'');b.textContent=s.name;b.onclick=()=>{current=i;selected.clear();renderTabs();renderStep();renderPreviews();};tabs.appendChild(b);});}
+function renderStep(){const s=steps[current]; $('fileName').textContent=s.file; $('code').innerHTML=s.code; $('badge').textContent=s.badge; $('title').textContent=s.title; $('text').textContent=s.text; $('instruction').textContent=s.instruction; $('expected').textContent=s.expected; $('feedback').className='feedback'; $('feedback').innerHTML=''; $('next').className='btn next'+(completed.has(current)?' ready':''); selected.clear(); const c=$('choices'); c.innerHTML=''; s.choices.forEach(choice=>{const btn=document.createElement('button');btn.className='choice';btn.textContent=choice;btn.onclick=()=>{ if(completed.has(current)) return; if(selected.has(choice)){selected.delete(choice);btn.classList.remove('selected')}else{selected.add(choice);btn.classList.add('selected')} }; c.appendChild(btn);}); renderDelta(); renderPreviews();}
+function renderDelta(){const s=steps[current]; $('delta').innerHTML=`<b>Cambio esperado</b><ul>${s.delta.map(x=>`<li>${x}</li>`).join('')}</ul>`; $('impact').innerHTML=`<b>Qué debes aprender</b><ul><li>${s.learn}</li></ul>`;}
+function expectedStateForStep(i){return Math.max(stateLevel,i+1)}
+function browserHTML(level){let cls=`browser ${device}`; if(level>=2) cls+=' css'; if(level>=3) cls+=' bootstrap'; if(level>=4) cls+=' attrs'; const empty=level<1; return `<div class="${cls}"><div class="bbar"><span class="light r"></span><span class="light y"></span><span class="light g"></span></div><div class="page">${empty?'<div class="hero"><h1 style="color:#bbb">Interfaz vacía</h1><p>Ejecuta HTML para crear la estructura inicial.</p><button disabled>Comenzar</button></div>':'<div class="hero"><h1>TaskApp</h1><p>Organiza tus tareas fácilmente.</p><button>Comenzar</button></div><div class="features"><div class="feature"><b>Crear tareas</b><span>Agrega actividades.</span></div><div class="feature"><b>Organizar pendientes</b><span>Clasifica prioridades.</span></div><div class="feature"><b>Ver progreso</b><span>Consulta avances.</span></div></div><div class="formBox"><label>Correo electrónico *</label><input type="email" required placeholder="Escribe tu correo"><small>Campo obligatorio configurado con atributos.</small></div>'}</div></div>`;}
+function renderPreviews(){ $('beforePreview').innerHTML=browserHTML(stateLevel); $('afterPreview').innerHTML=browserHTML(expectedStateForStep(current)); $('beforeBadge').textContent=stateLevel===0?'Inicial':`Nivel ${stateLevel}`; $('afterBadge').textContent=completed.has(current)?'Aplicado':`Al ejecutar ${steps[current].name}`; document.querySelectorAll('.previewBlock').forEach(b=>b.classList.remove('executed')); if(completed.has(current)) $('afterBlock').classList.add('executed'); applyCompareFocus();}
+function validate(){const corr=steps[current].correct.map(norm); const sel=[...selected].map(norm); if(sel.length!==corr.length) return false; return corr.every(x=>sel.includes(x));}
+function runStep(){
+  if(completed.has(current)){showToast('Este paso ya fue ejecutado. Continúa al siguiente.'); return;}
+  const ok=validate();
+  document.querySelectorAll('.choice').forEach(btn=>{
+    const isCorrect=steps[current].correct.map(norm).includes(norm(btn.textContent));
+    if(selected.has(btn.textContent)){btn.classList.add(isCorrect?'ok':'bad')}
+    if(isCorrect) btn.classList.add('ok');
+  });
+
+  completed.add(current);
+  if(ok) mastered.add(current);
+  stateLevel=Math.max(stateLevel,current+1);
+  document.querySelectorAll('.mark').forEach(m=>{ if(steps[current].correct.map(norm).includes(norm(m.dataset.k))) m.classList.add('on')});
+  $('next').className='btn next ready';
+
+  if(ok){
+    $('feedback').className='feedback good show';
+    $('feedback').innerHTML=`<b>Correcto. Sumaste 1 punto.</b><br>${steps[current].learn}`;
+    showToast('Correcto: cambio aplicado y punto sumado');
+  }else{
+    const correctList=steps[current].correct.join(', ');
+    $('feedback').className='feedback warn show';
+    $('feedback').innerHTML=`<b>Revisión aplicada. No suma punto en esta etapa.</b><br>Respuesta esperada: <b>${correctList}</b>.<br><b>¿Por qué?</b> ${steps[current].failReason}<br>El simulador aplica el cambio para que puedas continuar el recorrido.`;
+    showToast('Continúas, pero este punto no suma');
+  }
+
+  updateProgress();renderTabs();renderPreviews();addLog(ok);updateMap();
+  $('afterBlock').classList.add('flash');setTimeout(()=>$('afterBlock').classList.remove('flash'),900);
+}function addLog(ok=true){const s=steps[current]; const items={html:'Estructura HTML inicial',css:'Estilos CSS aplicados',bootstrap:'Componentes Bootstrap responsive',attrs:'Formulario con atributos configurado',git:'Primera versión guardada en Git',gitflow:'Flujo de ramas organizado'}; const log=$('log'); const label=items[s.id]; if(![...log.children].some(x=>x.textContent.includes(label))){const div=document.createElement('div');div.className='logItem';div.textContent=(ok?'✓ Punto logrado — ':'△ Revisado sin punto — ')+label;log.appendChild(div)}}
+function updateMap(){if(completed.has(5)) $('mapBox').textContent='main            versión estable de TaskApp\n  ↑\nrelease-v1      preparación de entrega\n  ↑\ndevelop         integración del equipo\n  ├─ feature-navbar   crear menú\n  ├─ feature-cards    crear tarjetas\n  └─ feature-form     formulario\n\nhotfix-button   corrección urgente del botón';}
+function updateProgress(){
+  const done=completed.size;
+  const score=mastered.size;
+  const pct=Math.round((done/steps.length)*100);
+  const scorePct=Math.round((score/steps.length)*100);
+  $('counter').textContent=`${done}/6`;
+  $('fill').style.width=pct+'%';
+  $('pct').textContent=pct+'%';
+  $('scoreNow').textContent=`${score}/6`;
+  $('scorePct').textContent=scorePct+'%';
+  document.querySelectorAll('.dotStep').forEach((d,i)=>{
+    d.className='dotStep'+(completed.has(i)?(mastered.has(i)?' done':' missed'):i===current?' active':'')
+  });
+  projectLabels.forEach((label,i)=>{const el=$('state-'+i); if(el){el.className='stateItem'+(completed.has(i)?(mastered.has(i)?' done':' missed'):''); el.textContent=label+': '+(completed.has(i)?(mastered.has(i)?' completado':'revisado sin punto'):'pendiente');}});
+  if(done===steps.length) setTimeout(showComplete,650);
+}
+function nextStep(){if(!completed.has(current))return; if(current<steps.length-1){current++;selected.clear();renderTabs();renderStep();updateProgress();showToast('Siguiente paso');}else showComplete();}
+function showComplete(){
+  document.getElementById('lab').classList.remove('active');
+  document.getElementById('complete').classList.add('active');
+  const full=`${student.first} ${student.last}`;
+  const score=mastered.size;
+  const pct=Math.round((score/steps.length)*100);
+  const status=pct>=80?'Logro destacado':pct>=60?'Participación satisfactoria':'Participación registrada';
+  const level=getLevel(score);
+  const strengths=steps.filter((_,i)=>mastered.has(i)).map(s=>s.competency);
+  const reinforce=steps.filter((_,i)=>!mastered.has(i)).map(s=>s.competency);
+  $('finalName').textContent=full;
+  $('certName').textContent=full;
+  $('finalScore').textContent=`${score}/6`;
+  $('finalPercent').textContent=pct+'%';
+  $('finalStatus').textContent=status;
+  $('levelBadge').textContent='Nivel alcanzado: '+level;
+  $('strengthsList').innerHTML=(strengths.length?strengths:['Recorrido completo realizado']).map(x=>`<li>${x}</li>`).join('');
+  $('reinforceList').innerHTML=(reinforce.length?reinforce:['No hay aspectos críticos por reforzar.']).map(x=>`<li>${x}</li>`).join('');
+  $('certScore').textContent=`${score}/6`;
+  $('certPercent').textContent=pct+'%';
+  $('certLevel').textContent=level;
+  $('certCode').textContent=participationCode;
+  $('certDate').textContent='Fecha de finalización: '+new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'});
+}
+function applyCompareFocus(){const cmp=$('previewCompare'); const before=$('beforeBlock'); const after=$('afterBlock'); before.classList.remove('focused'); after.classList.remove('focused'); if(window.innerWidth<=700){cmp.classList.add('single'); if(compareFocus==='before') before.classList.add('focused'); else after.classList.add('focused')}else{cmp.classList.remove('single'); before.classList.add('focused');}}
+function toggleCompare(){compareFocus=compareFocus==='before'?'after':'before'; applyCompareFocus();}
+function downloadCertificate(){
+  const full=`${student.first} ${student.last}`;
+  const date=new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'});
+  const score=mastered.size;
+  const pct=Math.round((score/steps.length)*100);
+  const status=pct>=80?'Logro destacado':pct>=60?'Participación satisfactoria':'Participación registrada';
+  const level=getLevel(score);
+  try{
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:'landscape',unit:'pt',format:'letter'});
+    const w=doc.internal.pageSize.getWidth(); const h=doc.internal.pageSize.getHeight();
+    doc.setFillColor(91,25,119); doc.rect(0,0,w,18,'F');
+    doc.setFillColor(230,0,92); doc.rect(w*.42,0,w*.16,18,'F');
+    doc.setFillColor(215,255,0); doc.rect(w*.58,0,w*.16,18,'F');
+    doc.setFillColor(140,198,63); doc.rect(w*.74,0,w*.26,18,'F');
+    doc.setDrawColor(91,25,119); doc.setLineWidth(5); doc.roundedRect(40,55,w-80,h-105,18,18);
+    doc.setTextColor(91,25,119); doc.setFont('helvetica','bold'); doc.setFontSize(24); doc.text('Fundación Universitaria Konrad Lorenz',w/2,105,{align:'center'});
+    doc.setFontSize(34); doc.text('Certificado de participación',w/2,165,{align:'center'});
+    doc.setTextColor(36,21,43); doc.setFont('helvetica','normal'); doc.setFontSize(16); doc.text('Se certifica que',w/2,215,{align:'center'});
+    doc.setTextColor(230,0,92); doc.setFont('helvetica','bold'); doc.setFontSize(34); doc.text(full,w/2,265,{align:'center'});
+    doc.setTextColor(36,21,43); doc.setFont('helvetica','normal'); doc.setFontSize(16); doc.text('participó y finalizó el simulador',w/2,315,{align:'center'});
+    doc.setFont('helvetica','bold'); doc.text('CodeLab TaskApp · Laboratorio de interfaces web',w/2,344,{align:'center'});
+    doc.setFont('helvetica','normal'); doc.setFontSize(13); doc.text('Programa: Tecnología en Desarrollo de Software · Asignatura: Diseño de interfaces',w/2,382,{align:'center'});
+    doc.text('HTML5 · CSS · Bootstrap · Atributos · Git · Gitflow',w/2,405,{align:'center'});
+    doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.setTextColor(91,25,119); doc.text(`Puntaje obtenido: ${score}/6 · ${pct}%`,w/2,435,{align:'center'});
+    doc.setFont('helvetica','normal'); doc.setTextColor(36,21,43); doc.setFontSize(13); doc.text('Estado: '+status+' · Nivel: '+level,w/2,462,{align:'center'}); doc.text('Código: '+participationCode,w/2,486,{align:'center'}); doc.text('Fecha de finalización: '+date,w/2,510,{align:'center'});
+    doc.setFillColor(215,255,0); doc.roundedRect(w/2-155,532,310,36,18,18,'F');
+    doc.setTextColor(91,25,119); doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.text('Participación registrada',w/2,555,{align:'center'});
+    doc.save(`certificado_${full.replace(/\s+/g,'_')}_CodeLab_TaskApp_${score}de6.pdf`);
+  }catch(e){window.print();}
+}
+
+function downloadSummary(){
+  const full=`${student.first} ${student.last}`;
+  const score=mastered.size;
+  const pct=Math.round((score/steps.length)*100);
+  try{
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:'portrait',unit:'pt',format:'letter'});
+    const w=doc.internal.pageSize.getWidth();
+    doc.setFillColor(91,25,119); doc.rect(0,0,w,16,'F');
+    doc.setTextColor(91,25,119); doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.text('Resumen de aprendizaje · CodeLab TaskApp',40,58);
+    doc.setTextColor(36,21,43); doc.setFont('helvetica','normal'); doc.setFontSize(12); doc.text(`Estudiante: ${full}`,40,85); doc.text(`Puntaje: ${score}/6 · ${pct}% · Nivel: ${getLevel(score)}`,40,104); doc.text(`Código: ${participationCode}`,40,123);
+    let y=160; doc.setFont('helvetica','bold'); doc.setTextColor(230,0,92); doc.text('Conceptos clave',40,y); y+=24; doc.setFont('helvetica','normal'); doc.setTextColor(36,21,43);
+    const lines=['HTML5: estructura el contenido de la interfaz.','CSS: transforma la apariencia visual: colores, tipografía, bordes y espaciado.','Bootstrap: acelera la construcción responsive mediante clases y componentes.','Atributos: configuran etiquetas y mejoran formularios y accesibilidad.','Git: guarda versiones recuperables del proyecto.','Gitflow: organiza el trabajo por ramas según función.'];
+    lines.forEach(line=>{doc.text('• '+line,52,y,{maxWidth:w-96}); y+=28;});
+    y+=10; doc.setFont('helvetica','bold'); doc.setTextColor(91,25,119); doc.text('Recomendación de repaso',40,y); y+=24; doc.setFont('helvetica','normal'); doc.setTextColor(36,21,43);
+    const reinforce=steps.filter((_,i)=>!mastered.has(i)).map(s=>s.competency);
+    doc.text(reinforce.length?'Refuerza: '+reinforce.join(', ')+'.':'Mantén la práctica construyendo una interfaz propia y versionándola con Git.',40,y,{maxWidth:w-80});
+    doc.save(`resumen_${full.replace(/\s+/g,'_')}_CodeLab_TaskApp.pdf`);
+  }catch(e){window.print();}
+}
+
+function restart(){location.reload()}
+$('startBtn').addEventListener('click',startLab); $('run').addEventListener('click',runStep); $('next').addEventListener('click',nextStep); $('hint').addEventListener('click',()=>{ $('feedback').className='feedback show'; $('feedback').innerHTML='<b>Pista:</b> '+steps[current].hint;}); $('compareToggle').addEventListener('click',toggleCompare); $('downloadPdf').addEventListener('click',downloadCertificate); $('downloadSummary').addEventListener('click',downloadSummary); $('restart').addEventListener('click',restart); document.querySelectorAll('.dev').forEach(b=>b.onclick=()=>{document.querySelectorAll('.dev').forEach(x=>x.classList.remove('active'));b.classList.add('active');device=b.dataset.device;renderPreviews();showToast('Vista '+b.textContent+' activada')}); window.addEventListener('resize',applyCompareFocus);
+</script>
+</body>
+</html>
